@@ -50,6 +50,21 @@ services:
         condition: service_healthy
       ollama:
         condition: service_healthy
+  mcp:
+    profiles: [mcp]
+    build:
+      context: .
+      target: mcp
+    environment:
+      <<: *models
+      RULETRACE_DATABASE_URL: postgresql://ruletrace_reader:${RULETRACE_READER_PASSWORD:?run python3 scripts/bootstrap.py}@db:5432/ruletrace
+    stdin_open: true
+    tty: false
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
   index:
     <<: *runtime
     profiles: [ops]

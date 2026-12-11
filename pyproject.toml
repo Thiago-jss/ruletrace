@@ -13,6 +13,11 @@ dependencies = [
   "uvicorn>=0.35,<1",
 ]
 
+[project.optional-dependencies]
+mcp = [
+    "mcp>=1.26,<2",
+]
+
 [dependency-groups]
 dev = ["pytest>=8,<10", "ruff>=0.13,<1", "reportlab>=4,<5"]
 

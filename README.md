@@ -30,6 +30,34 @@ Trecho de uma execução real, para `EVT-042` em 3 de junho de 2026:
 >
 > Fonte: `retificacao-expositor.md` v2.0 — Art. 4 — Correção de expositor.
 
+## MCP local: consulta a regras
+
+Depois de preparar o índice e os modelos na demonstração acima, construa a imagem opcional:
+
+```sh
+docker compose --profile mcp build mcp
+```
+
+No cliente MCP, use `docker` como comando, com os argumentos
+`compose --profile mcp run --rm --no-deps -T mcp` e o diretório do repositório como `cwd`.
+Não há porta MCP; o cliente inicia o processo e usa `stdio`. No Hermes, por exemplo:
+
+```yaml
+mcp_servers:
+  ruletrace:
+    command: docker
+    args: [compose, --profile, mcp, run, --rm, --no-deps, -T, mcp]
+    cwd: /caminho/absoluto/ruletrace
+```
+
+Use um timeout de cliente de pelo menos 160 segundos para o laboratório em CPU.
+As duas ferramentas aceitam `question`, `as_of` (`AAAA-MM-DD`) e `category` (padrão `geral`).
+`search_rules` retorna fontes e trechos sem gerar uma resposta; `ask_rule` gera uma resposta
+com citações ou se abstém. Experimente **“Qual é o prazo para corrigir a inscrição?”** na
+categoria `expositor` em `2026-05-31` e `2026-06-01`. A fonte muda de
+`correcao-expositor-v1.md` para `retificacao-expositor.md`. Nenhuma ferramenta consulta
+uma inscrição individual, reindexa o corpus ou altera dados.
+
 ## Como funciona
 
 ```mermaid

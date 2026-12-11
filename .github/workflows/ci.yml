@@ -17,6 +17,6 @@ jobs:
       - run: python3 scripts/bootstrap.py
       - run: docker compose -p ruletrace-ci up -d --wait db
       - run: docker compose -p ruletrace-ci run --build --rm --no-deps checks
-      - run: docker compose -p ruletrace-ci build api
+      - run: docker compose -p ruletrace-ci --profile mcp build api mcp
       - if: always()
         run: docker compose -p ruletrace-ci down --volumes

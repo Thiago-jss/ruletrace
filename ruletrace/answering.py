@@ -1,5 +1,4 @@
 import json
-import re
 from time import perf_counter
 
 from langchain_core.exceptions import OutputParserException
@@ -12,7 +11,17 @@ from .config import Settings
 from .model_revisions import model_digest
 from .prompts import GROUNDED_ANSWER, TOOL_ROUTE
 from .retrieval import Retriever
-from .schema import Answer, Draft, Query, Registration, RegistrationID, RetrievalHit
+from .schema import (
+    REGISTRATION_REFERENCE,
+    Answer,
+    Category,
+    Draft,
+    PublicRuleQuery,
+    Query,
+    Registration,
+    RegistrationID,
+    RetrievalHit,
+)
 from .storage import Store
 
 
@@ -26,7 +35,7 @@ class LookupArgs(BaseModel):
 
 
 def registration_id_for(query: Query) -> str | None:
-    discovered = set(re.findall(r"\bEVT-[0-9]{3}\b", query.question.upper()))
+    discovered = set(REGISTRATION_REFERENCE.findall(query.question.upper()))
     if query.registration_id:
         discovered.add(query.registration_id)
     if len(discovered) > 1:
@@ -46,6 +55,7 @@ def safe_draft(draft: Draft, hits: list[RetrievalHit]) -> tuple[str, list[Retrie
 class Answering:
     def __init__(self, store: Store, retriever: Retriever, model: ChatOllama):
         self.store, self.retriever, self.model = store, retriever, model
+        self.rules = RuleQueries(retriever, model)
 
     def lookup(self, expected_id: str) -> Registration | None:
         def lookup_registration(registration_id: str) -> dict | None:
@@ -78,41 +88,66 @@ class Answering:
     def answer(self, query: Query) -> Answer:
         timings: dict[str, float] = {}
         registration = None
-        generation = None
-
-        def abstain(reason: str) -> Answer:
-            return Answer(
-                status="insufficient_evidence",
-                reason=reason,
-                answer="Não há evidência suficiente para responder a esta pergunta.",
-                citations=[],
-                registration=registration,
-                generation_id=generation,
-                timings_ms=timings,
-            )
 
         try:
             registration_id = registration_id_for(query)
         except ValueError:
-            return abstain("ambiguous_registration")
+            return abstain("ambiguous_registration", timings)
         if registration_id:
             started = perf_counter()
             try:
                 registration = self.lookup(registration_id)
             except ModelOutputError:
-                return abstain("tool_contract_rejected")
+                return abstain("tool_contract_rejected", timings)
             finally:
                 timings["tool"] = round((perf_counter() - started) * 1000, 2)
             if registration is None:
-                return abstain("registration_not_found")
+                return abstain("registration_not_found", timings)
             if query.category is not None and query.category != registration.category:
-                return abstain("category_mismatch")
+                return abstain("category_mismatch", timings, registration)
         category = registration.category if registration else query.category or "geral"
+        return self.rules.answer_with_context(query, category, timings, registration)
+
+
+def abstain(
+    reason: str,
+    timings: dict[str, float],
+    registration: Registration | None = None,
+    generation: str | None = None,
+) -> Answer:
+    return Answer(
+        status="insufficient_evidence",
+        reason=reason,
+        answer="Não há evidência suficiente para responder a esta pergunta.",
+        citations=[],
+        registration=registration,
+        generation_id=generation,
+        timings_ms=timings,
+    )
+
+
+class RuleQueries:
+    def __init__(self, retriever: Retriever, model: ChatOllama):
+        self.retriever, self.model = retriever, model
+
+    def search(self, query: PublicRuleQuery) -> tuple[str, list[RetrievalHit]]:
+        return self.retriever.search(query.to_query(), query.category)
+
+    def ask(self, query: PublicRuleQuery) -> Answer:
+        return self.answer_with_context(query.to_query(), query.category, {}, None)
+
+    def answer_with_context(
+        self,
+        query: Query,
+        category: Category,
+        timings: dict[str, float],
+        registration: Registration | None,
+    ) -> Answer:
         started = perf_counter()
         generation, hits = self.retriever.search(query, category)
         timings["retrieval"] = round((perf_counter() - started) * 1000, 2)
         if not hits:
-            return abstain("no_retrieved_evidence")
+            return abstain("no_retrieved_evidence", timings, registration, generation)
         payload = {
             "question": query.question,
             "as_of": query.as_of.isoformat(),
@@ -132,14 +167,14 @@ class Answering:
                 ]
             )
         except (ValueError, TypeError, OutputParserException):
-            return abstain("invalid_model_output")
+            return abstain("invalid_model_output", timings, registration, generation)
         finally:
             timings["generation"] = round((perf_counter() - started) * 1000, 2)
         if isinstance(draft, Draft) and draft.status == "insufficient_evidence":
-            return abstain("model_abstained")
+            return abstain("model_abstained", timings, registration, generation)
         supported = safe_draft(draft, hits) if isinstance(draft, Draft) else None
         if supported is None:
-            return abstain("no_valid_citations")
+            return abstain("no_valid_citations", timings, registration, generation)
         answer, citations = supported
         return Answer(
             status="answered",
@@ -151,8 +186,7 @@ class Answering:
         )
 
 
-def build_service(settings: Settings) -> Answering:
-    store = Store(settings.database)
+def build_rule_queries(settings: Settings, store: Store) -> RuleQueries:
     embeddings = OllamaEmbeddings(
         model=settings.embed_model, base_url=settings.ollama_url, client_kwargs={"timeout": 30.0}
     )
@@ -165,8 +199,7 @@ def build_service(settings: Settings) -> Answering:
         num_predict=160,
         client_kwargs={"timeout": 100.0},
     )
-    return Answering(
-        store,
+    return RuleQueries(
         Retriever(
             store,
             embeddings,
@@ -174,3 +207,9 @@ def build_service(settings: Settings) -> Answering:
         ),
         model,
     )
+
+
+def build_service(settings: Settings) -> Answering:
+    store = Store(settings.database)
+    rules = build_rule_queries(settings, store)
+    return Answering(store, rules.retriever, rules.model)
