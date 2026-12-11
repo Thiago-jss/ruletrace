@@ -48,6 +48,8 @@ mcp_servers:
     command: docker
     args: [compose, --profile, mcp, run, --rm, --no-deps, -T, mcp]
     cwd: /caminho/absoluto/ruletrace
+    timeout: 160
+    supports_parallel_tool_calls: false
 ```
 
 Use um timeout de cliente de pelo menos 160 segundos para o laboratório em CPU.
@@ -81,6 +83,26 @@ Veja também as [fronteiras de arquitetura](docs/architecture.md).
 - **Resposta** usa um prompt versionado e schema fechado. Citações são resolvidas no servidor somente a partir dos trechos desta consulta. Isso verifica a procedência do identificador, **não** garante que a fonte sustente cada afirmação. Consulte a [metodologia](docs/evaluation.md).
 
 O backend usa FastAPI, LangChain Core, LangChain Text Splitters e a integração LangChain Ollama. O modelo é separado do índice, e a API roda com uma identidade PostgreSQL de leitura; o comando de ingestão usa uma identidade própria. As credenciais não são versionadas, o Postgres e Ollama não publicam portas e a API fica em loopback. Dados de inscrição são fictícios e a data da pergunta filtra **a regra**, não o histórico cadastral; a ferramenta retorna o status do fixture atual. Se atualizar o modelo de embeddings, rode a indexação novamente e reinicie a API para que ela reconheça a revisão ativa.
+
+## Observabilidade opcional no LangSmith
+
+Por padrão, API, MCP, avaliação e ingestão não enviam traces. Para um laboratório
+com o corpus fictício e autorização de envio, configure na `.env` local (não versionada)
+`RULETRACE_LANGSMITH_ENABLED=1` e `RULETRACE_LANGSMITH_API_KEY` com uma chave de um
+workspace de teste. Recrie o container da API (`docker compose up -d api`) ou reinicie
+o subprocesso MCP. Não use `LANGSMITH_TRACING`: a captura automática fica desativada.
+
+No projeto `ruletrace-lab`, abra uma consulta. Compare `retrieval` (fontes e revisão do índice),
+`generation` e `citation_validation`; `no_retrieved_evidence` significa busca sem fonte,
+enquanto `model_abstained` indica que o modelo se absteve depois de receber fontes.
+Há uma etapa separada de lookup somente no HTTP, sem ID nem dados de inscrição.
+O exportador envia apenas metadados operacionais: não envia prompts, respostas, trechos ou
+erros brutos. Os traces não substituem [o benchmark de qualidade](docs/results.md).
+
+Para desativar, volte `RULETRACE_LANGSMITH_ENABLED=0`, remova a chave local e recrie/reinicie
+os processos. Isso interrompe novas exportações; não exclui traces já enviados.
+Fila cheia ou provedor indisponível não interrompem a consulta. A fila é local e volátil:
+em encerramento, descartes ou falhas podem omitir traces ou etapas de um trace.
 
 ## Avaliação e testes
 

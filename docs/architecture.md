@@ -21,6 +21,20 @@ com timeouts próprios nas dependências. Trechos e respostas são dados, não i
 O leitor PostgreSQL existente também pode ler fixtures de inscrições; a separação atual é de
 capacidade no aplicativo, não de grants por tabela. Não expor esse laboratório remotamente.
 
+## Telemetria
+
+HTTP e MCP abrem um trace no ponto de entrada; o pipeline registra apenas etapas
+executadas. Uma revisão do índice precisa ter o formato de hash esperado antes de
+ser exportada. O adaptador constrói explicitamente o payload do LangSmith REST sem
+usar captura automática do SDK. O endpoint é fixo e o transporte não segue redirects.
+A chave só é usada no header do exportador; apenas API e MCP a recebem no Compose.
+
+Cada processo tem um worker e uma fila de até 32 traces. O caminho da consulta só
+enfileira, sem aguardar rede. A exportação é best-effort, sem retries, usa timeout de
+2 s por operação de rede e até 500 ms de espera no shutdown. O stderr pode registrar
+falhas ou descartes sem mensagens brutas do provedor. Um trace de MCP descreve a
+execução do pipeline; se o cliente perder o prazo, a consulta síncrona ainda pode concluir.
+
 ## Ingestão fora da API
 
 O operador indexa um corpus local versionado. A API nunca baixa uma URL informada pelo usuário nem aceita upload. O leitor do banco não consegue ativar outra geração. Cada ingestão calcula uma identidade reproduzível pelo conteúdo, configuração e revisão do embedding. Somente após todas as gravações o ponteiro passa a apontar para a nova geração. Gerações antigas permanecem acessíveis internamente para requisições que já capturaram o snapshot; a demo não aplica retenção automática.
