@@ -1,4 +1,5 @@
 import asyncio
+import json
 import sys
 from pathlib import Path
 
@@ -7,9 +8,13 @@ from mcp.client.stdio import stdio_client
 
 FIXTURE = """
 import anyio
+import json
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 from ruletrace.answering import RuleQueries
 from ruletrace.mcp_server import build_server, serve
+from ruletrace.observability import Telemetry
 from ruletrace.schema import Draft, RetrievalHit
 from ruletrace.storage import IndexUnavailable
 
@@ -22,14 +27,28 @@ def search(query, category):
 
 model = SimpleNamespace(with_structured_output=lambda *a, **k: SimpleNamespace(
     invoke=lambda messages: Draft(status='answered', answer='Resposta pública', citations=['E1'])))
-anyio.run(serve, build_server(lambda: RuleQueries(SimpleNamespace(search=search), model)))
+output = Path(sys.argv[1])
+def record(trace):
+    with output.open('a') as stream:
+        print(json.dumps({'op': trace.root.name, 'origin': trace.origin, 'metadata': trace.metadata(),
+                          'stages': [stage.name for stage in trace.stages]}), file=stream)
+telemetry = Telemetry(record)
+try:
+    anyio.run(serve, build_server(lambda: RuleQueries(SimpleNamespace(search=search), model),
+                                 telemetry=telemetry))
+finally:
+    telemetry.close()
 """
 
 
-def test_stdio_discovers_and_calls_public_tools():
+def test_stdio_discovers_and_calls_public_tools(tmp_path):
+    trace_file = tmp_path / "traces.jsonl"
+
     async def exercise():
         parameters = StdioServerParameters(
-            command=sys.executable, args=["-c", FIXTURE], cwd=Path(__file__).resolve().parents[1]
+            command=sys.executable,
+            args=["-c", FIXTURE, str(trace_file)],
+            cwd=Path(__file__).resolve().parents[1],
         )
         async with asyncio.timeout(12):
             async with stdio_client(parameters) as (reader, writer):
@@ -76,3 +95,12 @@ def test_stdio_discovers_and_calls_public_tools():
                     assert "secret-backend-detail" not in failure.content[0].text
 
     asyncio.run(exercise())
+    traces = [json.loads(line) for line in trace_file.read_text().splitlines()]
+    assert [(trace["op"], trace["metadata"]["outcome"], trace["stages"]) for trace in traces] == [
+        ("search_rules", "found", ["retrieval"]),
+        ("ask_rule", "answered", ["retrieval", "generation", "citation_validation"]),
+        ("search_rules", "no_evidence", ["retrieval"]),
+        ("ask_rule", "insufficient_evidence", ["retrieval"]),
+        ("search_rules", "error", ["retrieval"]),
+    ]
+    assert all(trace["origin"] == "mcp" for trace in traces)

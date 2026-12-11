@@ -105,6 +105,11 @@ def test_disabled_configuration_suppresses_inherited_trace_settings(monkeypatch)
     monkeypatch.setenv("LANGSMITH_API_KEY", "global-test-key")
     monkeypatch.setenv("RULETRACE_LANGSMITH_API_KEY", "explicit-test-key")
     monkeypatch.setattr(api, "service", service)
+
+    def unexpected_exporter(*args, **kwargs):
+        raise AssertionError("Disabled telemetry must not construct an exporter")
+
+    monkeypatch.setattr(obs, "LangSmithExport", unexpected_exporter)
     with TestClient(api.app) as client:
         assert client.post("/ask", json=QUERY | {"question": "private-no-trace"}).status_code == 200
 

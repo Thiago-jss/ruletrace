@@ -4,7 +4,7 @@ import asyncio
 import logging
 from collections.abc import Callable
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, cast
 
 import httpx
 import ollama
@@ -16,6 +16,7 @@ from pydantic import BaseModel, ValidationError
 
 from .answering import RuleQueries, build_rule_queries
 from .config import Settings
+from .observability import Telemetry, configured_telemetry
 from .schema import PublicRuleQuery, RetrievalHit
 from .storage import IndexUnavailable, Store
 
@@ -60,27 +61,37 @@ def failure(code: str, message: str) -> CallToolResult:
     )
 
 
-def run_query(service: Callable[[], RuleQueries], name: str, query: PublicRuleQuery):
+McpTool = Literal["search_rules", "ask_rule"]
+
+
+def run_query(
+    service: Callable[[], RuleQueries], name: McpTool, query: PublicRuleQuery, telemetry: Telemetry
+):
     try:
-        if name == "search_rules":
-            generation, hits = service().search(query)
-            result = SearchResult(
-                status="found" if hits else "no_evidence",
-                generation_id=generation,
-                sources=[Citation.from_hit(hit) for hit in hits],
-            )
-        else:
-            answer = service().ask(query)
-            result = AnswerResult(
-                status=answer.status,
-                generation_id=answer.generation_id,
-                reason=answer.reason,
-                answer=answer.answer,
-                citations=[Citation.from_hit(hit) for hit in answer.citations],
-            )
-        if len(result.model_dump_json().encode()) > 24_000:
-            return failure("result_too_large", "O resultado excede o limite da ferramenta.")
-        return result.model_dump(mode="json")
+        with telemetry.trace("mcp", name) as trace:
+            if name == "search_rules":
+                generation, hits = service().search(query)
+                result = SearchResult(
+                    status="found" if hits else "no_evidence",
+                    generation_id=generation,
+                    sources=[Citation.from_hit(hit) for hit in hits],
+                )
+                if trace is not None:
+                    trace.outcome = result.status
+            else:
+                answer = service().ask(query)
+                if trace is not None:
+                    trace.record_answer(answer)
+                result = AnswerResult(
+                    status=answer.status,
+                    generation_id=answer.generation_id,
+                    reason=answer.reason,
+                    answer=answer.answer,
+                    citations=[Citation.from_hit(hit) for hit in answer.citations],
+                )
+            if len(result.model_dump_json().encode()) > 24_000:
+                return failure("result_too_large", "O resultado excede o limite da ferramenta.")
+            return result.model_dump(mode="json")
     except (
         IndexUnavailable,
         psycopg.Error,
@@ -95,8 +106,14 @@ def run_query(service: Callable[[], RuleQueries], name: str, query: PublicRuleQu
         return failure("internal_error", "A consulta não pôde ser concluída.")
 
 
-def build_server(service: Callable[[], RuleQueries], *, timeout: float = 150) -> Server:
+def build_server(
+    service: Callable[[], RuleQueries],
+    *,
+    timeout: float = 150,
+    telemetry: Telemetry | None = None,
+) -> Server:
     server = Server("ruletrace")
+    recorder = telemetry if telemetry is not None else Telemetry()
     active: asyncio.Task | None = None
     tools = {
         "search_rules": (
@@ -136,7 +153,9 @@ def build_server(service: Callable[[], RuleQueries], *, timeout: float = 150) ->
             )
         if active is not None and not active.done():
             return failure("busy", "Já existe uma consulta em andamento.")
-        active = asyncio.create_task(asyncio.to_thread(run_query, service, name, query))
+        active = asyncio.create_task(
+            asyncio.to_thread(run_query, service, cast(McpTool, name), query, recorder)
+        )
         try:
             return await asyncio.wait_for(asyncio.shield(active), timeout)
         except TimeoutError:
@@ -158,4 +177,8 @@ def public_service() -> RuleQueries:
 
 
 if __name__ == "__main__":
-    asyncio.run(serve(build_server(public_service)))
+    telemetry = configured_telemetry()
+    try:
+        asyncio.run(serve(build_server(public_service, telemetry=telemetry)))
+    finally:
+        telemetry.close()
