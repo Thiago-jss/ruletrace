@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from langchain_ollama import OllamaEmbeddings
+from langsmith import tracing_context
 
 from .config import Settings
 from .ingestion import load_corpus
@@ -44,12 +45,13 @@ def main() -> None:
         "--case", action="append", default=None, help="Run a named case; repeat to select a subset"
     )
     args = parser.parse_args()
-    if args.command == "ingest":
-        ingest(args.corpus)
-    else:
-        from .evaluation import evaluate
+    with tracing_context(enabled=False, parent=False):
+        if args.command == "ingest":
+            ingest(args.corpus)
+        else:
+            from .evaluation import evaluate
 
-        evaluate(args.generation_eval, args.case)
+            evaluate(args.generation_eval, args.case)
 
 
 if __name__ == "__main__":

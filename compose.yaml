@@ -8,6 +8,9 @@ x-models: &models
   OLLAMA_BASE_URL: http://ollama:11434
   OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-qwen3:4b-instruct-2507-q4_K_M}
   OLLAMA_EMBED_MODEL: embeddinggemma
+x-observability: &observability
+  RULETRACE_LANGSMITH_ENABLED: ${RULETRACE_LANGSMITH_ENABLED:-0}
+  RULETRACE_LANGSMITH_API_KEY: ${RULETRACE_LANGSMITH_API_KEY:-}
 
 services:
   db:
@@ -41,7 +44,7 @@ services:
   api:
     <<: *runtime
     environment:
-      <<: *models
+      <<: [*models, *observability]
       RULETRACE_DATABASE_URL: postgresql://ruletrace_reader:${RULETRACE_READER_PASSWORD:?run python3 scripts/bootstrap.py}@db:5432/ruletrace
     ports:
       - '127.0.0.1:${RULETRACE_PORT:-8120}:8000'
@@ -56,7 +59,7 @@ services:
       context: .
       target: mcp
     environment:
-      <<: *models
+      <<: [*models, *observability]
       RULETRACE_DATABASE_URL: postgresql://ruletrace_reader:${RULETRACE_READER_PASSWORD:?run python3 scripts/bootstrap.py}@db:5432/ruletrace
     stdin_open: true
     tty: false
