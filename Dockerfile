@@ -9,6 +9,7 @@ COPY ruletrace ruletrace
 COPY sql sql
 COPY corpus corpus
 COPY tests tests
+COPY scripts/demo.py scripts/demo.py
 CMD ["sh", "-c", ".venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/pytest -q"]
 
 FROM base AS runtime
