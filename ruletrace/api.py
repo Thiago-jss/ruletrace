@@ -1,4 +1,5 @@
 import logging
+from contextlib import asynccontextmanager
 from functools import lru_cache
 
 import httpx
@@ -9,11 +10,30 @@ from langchain_core.exceptions import OutputParserException
 
 from .answering import build_service
 from .config import Settings
+from .observability import Telemetry, configured_telemetry
 from .schema import Answer, Query
 from .storage import IndexUnavailable
 
-app = FastAPI(title="RuleTrace", version="0.1.0", description="Demo local com dados fictícios.")
 logger = logging.getLogger("ruletrace")
+disabled_telemetry = Telemetry()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    telemetry = configured_telemetry()
+    app.state.telemetry = telemetry
+    try:
+        yield
+    finally:
+        telemetry.close()
+
+
+app = FastAPI(
+    title="RuleTrace",
+    version="0.1.0",
+    description="Demo local com dados fictícios.",
+    lifespan=lifespan,
+)
 
 
 @lru_cache
@@ -29,7 +49,11 @@ def health():
 @app.post("/ask", response_model=Answer)
 def ask(query: Query):
     try:
-        return service().answer(query)
+        with getattr(app.state, "telemetry", disabled_telemetry).trace("http", "ask") as trace:
+            result = service().answer(query)
+            if trace is not None:
+                trace.record_answer(result)
+            return result
     except (
         IndexUnavailable,
         psycopg.Error,

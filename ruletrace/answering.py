@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict
 
 from .config import Settings
 from .model_revisions import model_digest
+from .observability import current_trace, stage
 from .prompts import GROUNDED_ANSWER, TOOL_ROUTE
 from .retrieval import Retriever
 from .schema import (
@@ -96,7 +97,8 @@ class Answering:
         if registration_id:
             started = perf_counter()
             try:
-                registration = self.lookup(registration_id)
+                with stage("registration_lookup"):
+                    registration = self.lookup(registration_id)
             except ModelOutputError:
                 return abstain("tool_contract_rejected", timings)
             finally:
@@ -131,7 +133,15 @@ class RuleQueries:
         self.retriever, self.model = retriever, model
 
     def search(self, query: PublicRuleQuery) -> tuple[str, list[RetrievalHit]]:
-        return self.retriever.search(query.to_query(), query.category)
+        return self.retrieve(query.to_query(), query.category)
+
+    def retrieve(self, query: Query, category: Category) -> tuple[str, list[RetrievalHit]]:
+        with stage("retrieval"):
+            generation, hits = self.retriever.search(query, category)
+        trace = current_trace.get()
+        if trace is not None:
+            trace.record_retrieval(query, generation, len(hits))
+        return generation, hits
 
     def ask(self, query: PublicRuleQuery) -> Answer:
         return self.answer_with_context(query.to_query(), query.category, {}, None)
@@ -144,7 +154,7 @@ class RuleQueries:
         registration: Registration | None,
     ) -> Answer:
         started = perf_counter()
-        generation, hits = self.retriever.search(query, category)
+        generation, hits = self.retrieve(query, category)
         timings["retrieval"] = round((perf_counter() - started) * 1000, 2)
         if not hits:
             return abstain("no_retrieved_evidence", timings, registration, generation)
@@ -160,19 +170,21 @@ class RuleQueries:
         }
         started = perf_counter()
         try:
-            draft = self.model.with_structured_output(Draft, method="json_schema").invoke(
-                [
-                    SystemMessage(content=GROUNDED_ANSWER),
-                    HumanMessage(content=json.dumps(payload, ensure_ascii=False)),
-                ]
-            )
+            with stage("generation"):
+                draft = self.model.with_structured_output(Draft, method="json_schema").invoke(
+                    [
+                        SystemMessage(content=GROUNDED_ANSWER),
+                        HumanMessage(content=json.dumps(payload, ensure_ascii=False)),
+                    ]
+                )
         except (ValueError, TypeError, OutputParserException):
             return abstain("invalid_model_output", timings, registration, generation)
         finally:
             timings["generation"] = round((perf_counter() - started) * 1000, 2)
-        if isinstance(draft, Draft) and draft.status == "insufficient_evidence":
-            return abstain("model_abstained", timings, registration, generation)
-        supported = safe_draft(draft, hits) if isinstance(draft, Draft) else None
+        with stage("citation_validation"):
+            if isinstance(draft, Draft) and draft.status == "insufficient_evidence":
+                return abstain("model_abstained", timings, registration, generation)
+            supported = safe_draft(draft, hits) if isinstance(draft, Draft) else None
         if supported is None:
             return abstain("no_valid_citations", timings, registration, generation)
         answer, citations = supported
