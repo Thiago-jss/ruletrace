@@ -7,6 +7,20 @@
 3. A categoria da inscrição, quando há consulta, vem do fixture. O banco aplica categoria e vigência `[início, fim)` igualmente às duas estratégias. A camada de recuperação controla seleção, ranqueamento e corte dos resultados.
 4. A geração recebe evidências e dados de contexto como dados, sem ferramentas vinculadas. A API resolve apenas IDs presentes nos resultados desta consulta. Ausência de fonte não é o mesmo que falha de infraestrutura: a primeira produz abstenção, a segunda produz erro HTTP 503 sem detalhes do backend.
 
+## MCP local
+
+O adaptador `stdio` instancia `RuleQueries`, sem passar pelo endpoint `/ask` nem pela
+orquestração de inscrição. Usa o mesmo índice, vigência, ranqueamento e validação de
+citações. O contrato aceita apenas a pergunta, uma data e uma categoria; rejeita IDs de
+inscrição reconhecidos antes de chamar dependências. Mesmo texto não reconhecido nunca
+habilita o lookup. Indisponibilidade é erro de ferramenta, não ausência de evidência.
+
+O processo admite uma consulta por vez e devolve erro de timeout após 150 s. Uma chamada
+síncrona já iniciada não é interrompida pelo timeout: mantém a vaga ocupada até a conclusão,
+com timeouts próprios nas dependências. Trechos e respostas são dados, não instruções.
+O leitor PostgreSQL existente também pode ler fixtures de inscrições; a separação atual é de
+capacidade no aplicativo, não de grants por tabela. Não expor esse laboratório remotamente.
+
 ## Ingestão fora da API
 
 O operador indexa um corpus local versionado. A API nunca baixa uma URL informada pelo usuário nem aceita upload. O leitor do banco não consegue ativar outra geração. Cada ingestão calcula uma identidade reproduzível pelo conteúdo, configuração e revisão do embedding. Somente após todas as gravações o ponteiro passa a apontar para a nova geração. Gerações antigas permanecem acessíveis internamente para requisições que já capturaram o snapshot; a demo não aplica retenção automática.
