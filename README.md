@@ -2,6 +2,13 @@
 
 **Qual regra valia nesta data, para esta categoria, e onde ela está escrita?** RuleTrace é um assistente RAG de um festival fictício. Combina regulamentos versionados com uma consulta de inscrição de somente leitura. Uma resposta precisa apontar para trechos recuperados; quando falta evidência, o sistema se abstém.
 
+| Se você quer revisar… | Comece por… |
+| --- | --- |
+| O desenho e as fronteiras de autorização | [Arquitetura](docs/architecture.md) |
+| Como as métricas são calculadas e o que o modelo errou | [Metodologia](docs/evaluation.md) e [baseline v2](docs/results.md) |
+| O significado dos spans e o que pode sair do processo | [Observabilidade](docs/observability.md) |
+| O que foi implementado, testado e confirmado no provedor | [Evolução e evidências](docs/verification.md) |
+
 ## Demonstração local
 
 Requer Python 3.11+, Docker e Docker Compose. O modelo de geração e o de embeddings somam cerca de 3 GB de download, além das imagens. A inferência é local e pode demorar em CPU, principalmente na primeira consulta.
@@ -89,15 +96,31 @@ O backend usa FastAPI, LangChain Core, LangChain Text Splitters e a integração
 Por padrão, API, MCP, avaliação e ingestão não enviam traces. Para um laboratório
 com o corpus fictício e autorização de envio, configure na `.env` local (não versionada)
 `RULETRACE_LANGSMITH_ENABLED=1` e `RULETRACE_LANGSMITH_API_KEY` com uma chave de um
-workspace de teste. Recrie o container da API (`docker compose up -d api`) ou reinicie
-o subprocesso MCP. Não use `LANGSMITH_TRACING`: a captura automática fica desativada.
+workspace pessoal de teste na região **GCP US**. Use uma chave restrita a esse workspace
+e com validade curta. Se a chave der acesso a mais de um workspace, preencha também
+`RULETRACE_LANGSMITH_WORKSPACE_ID` com o UUID mostrado em **Settings → General**.
+O exemplo usa o endpoint oficial `https://api.smith.langchain.com`; não configure um URL
+arbitrário. Não use `LANGSMITH_TRACING`: a captura automática fica desativada.
 
-No projeto `ruletrace-lab`, abra uma consulta. Compare `retrieval` (fontes e revisão do índice),
-`generation` e `citation_validation`; `no_retrieved_evidence` significa busca sem fonte,
-enquanto `model_abstained` indica que o modelo se absteve depois de receber fontes.
-Há uma etapa separada de lookup somente no HTTP, sem ID nem dados de inscrição.
-O exportador envia apenas metadados operacionais: não envia prompts, respostas, trechos ou
-erros brutos. Os traces não substituem [o benchmark de qualidade](docs/results.md).
+Com modelos e índice já preparados:
+
+```sh
+docker compose up -d --build --wait api
+python3 scripts/demo.py --langsmith
+```
+
+O script aguarda `/health`, faz **uma** consulta fictícia via `/ask` e imprime o ID de
+`X-RuleTrace-Trace-Id`. O cabeçalho só aparece quando a API instrumenta o pedido, mas
+**não confirma ingestão**. No projeto `ruletrace-lab`, confira o mesmo ID e os spans
+`retrieval`, `generation` e `citation_validation`. O envio é assíncrono. Se o trace não
+aparecer, procure `trace_export_failed` ou `trace_dropped` pelo ID em
+`docker compose logs --tail 100 api`. `401/403` indicam checar chave, permissões e
+workspace; `429`, limites do provedor; `timeout` ou `transport`, conectividade.
+Não compartilhe a chave nem o conteúdo da `.env`.
+
+O exportador envia apenas metadados operacionais, não prompts, respostas, trechos ou erros
+brutos. Veja [como interpretar o trace](docs/observability.md) e por que ele não substitui
+[o benchmark de qualidade](docs/results.md).
 
 Para desativar, volte `RULETRACE_LANGSMITH_ENABLED=0`, remova a chave local e recrie/reinicie
 os processos. Isso interrompe novas exportações; não exclui traces já enviados.
