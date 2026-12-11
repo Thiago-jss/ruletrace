@@ -19,7 +19,7 @@ As seis combinações encontraram a fonte esperada entre os quatro primeiros res
 
 ## Geração e abstenção
 
-O pipeline padrão (`hybrid` + `section`) respondeu **8 de 10** perguntas com fonte. As oito citaram a fonte esperada e passaram pela checagem factual lexical. Nos **4 de 4** casos sem evidência suficiente, o sistema se absteve: vigência anterior ao corpus, assunto ausente, texto não normativo e inscrição inexistente. O tempo mediano somente da etapa de geração foi **37.4 s** em CPU nesta execução local; não é latência de produção, nem inclui recuperação ou ferramenta.
+O pipeline padrão (`hybrid` + `section`) respondeu **8 de 10** perguntas com fonte. As oito citaram a fonte esperada e passaram pela checagem factual lexical. Nos **4 de 4** casos sem evidência suficiente, o sistema se absteve: vigência anterior ao corpus, assunto ausente, texto não normativo e inscrição inexistente. Portanto, houve **12 de 14** status corretos. A mediana somente da etapa de geração foi **37,4 s** (12 chamadas em CPU, incluindo abstenções do modelo); não é latência de produção, nem inclui recuperação ou ferramenta.
 
 Duas perguntas tinham fonte e foram recusadas pelo modelo mesmo com a evidência no contexto:
 
@@ -29,3 +29,5 @@ Duas perguntas tinham fonte e foram recusadas pelo modelo mesmo com a evidência
 | “Posso transmitir em vídeo sem depender de uma conexão compartilhada?” | Art. 5 de apoio: banda dedicada para vídeo não é garantida. | 1 |
 
 Esses exemplos mostram falsos negativos de **geração**, não ausência da fonte no índice. O corpus é pequeno e foi criado junto com as perguntas; isso não estima qualidade em produção. A checagem lexical e o acerto do documento não substituem revisão do suporte de cada afirmação. A [metodologia](evaluation.md) descreve as métricas e como reproduzir o experimento.
+
+Este relatório é histórico. Os resultados da evolução do MCP e do LangSmith são [validações separadas](verification.md), não uma atualização dessas taxas de qualidade.

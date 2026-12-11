@@ -32,7 +32,9 @@ A chave só é usada no header do exportador; apenas API e MCP a recebem no Comp
 Cada processo tem um worker e uma fila de até 32 traces. O caminho da consulta só
 enfileira, sem aguardar rede. A exportação é best-effort, sem retries, usa timeout de
 2 s por operação de rede e até 500 ms de espera no shutdown. O stderr pode registrar
-falhas ou descartes sem mensagens brutas do provedor. Um trace de MCP descreve a
+falhas ou descartes sem mensagens brutas do provedor. O HTTP devolve o ID de correlação
+em `X-RuleTrace-Trace-Id` quando instrumentado; isso não confirma entrega ao provedor.
+Um trace de MCP descreve a
 execução do pipeline; se o cliente perder o prazo, a consulta síncrona ainda pode concluir.
 
 ## Ingestão fora da API

@@ -1,0 +1,1747 @@
+{
+  "measured_on": "2026-12-11",
+  "scope": "local synthetic corpus, with telemetry disabled during the benchmark",
+  "baseline": "baseline-v2.json",
+  "generation": "c54639225de9295f7cef4b82285704b92be992d8f4d4ec1c40454383d0eac6d9",
+  "embedding_model": "embeddinggemma@85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+  "chat_model": "qwen3:4b-instruct-2507-q4_K_M",
+  "chat_model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "prompt_revision": "ruletrace-pt-v2",
+  "answer_scoring_revision": "status-gated-lexical-v1",
+  "retrieval_summary": [
+    {
+      "mode": "lexical",
+      "chunking": "section",
+      "k": 4,
+      "count": 10,
+      "recall_at_k": 1,
+      "mrr_at_k": 0.8667,
+      "median_search_ms_excluding_embedding": 9.19
+    },
+    {
+      "mode": "lexical",
+      "chunking": "window",
+      "k": 4,
+      "count": 10,
+      "recall_at_k": 1,
+      "mrr_at_k": 0.825,
+      "median_search_ms_excluding_embedding": 8.25
+    },
+    {
+      "mode": "semantic",
+      "chunking": "section",
+      "k": 4,
+      "count": 10,
+      "recall_at_k": 1,
+      "mrr_at_k": 1.0,
+      "median_search_ms_excluding_embedding": 10.72
+    },
+    {
+      "mode": "semantic",
+      "chunking": "window",
+      "k": 4,
+      "count": 10,
+      "recall_at_k": 1,
+      "mrr_at_k": 0.95,
+      "median_search_ms_excluding_embedding": 11.51
+    },
+    {
+      "mode": "hybrid",
+      "chunking": "section",
+      "k": 4,
+      "count": 10,
+      "recall_at_k": 1,
+      "mrr_at_k": 0.9,
+      "median_search_ms_excluding_embedding": 13.28
+    },
+    {
+      "mode": "hybrid",
+      "chunking": "window",
+      "k": 4,
+      "count": 10,
+      "recall_at_k": 1,
+      "mrr_at_k": 0.9333,
+      "median_search_ms_excluding_embedding": 14.07
+    }
+  ],
+  "retrieval_per_case": [
+    {
+      "case": "history",
+      "mode": "lexical",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "1.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ]
+      ],
+      "search_ms_excluding_embedding": 75.18
+    },
+    {
+      "case": "history",
+      "mode": "lexical",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "1.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ]
+      ],
+      "search_ms_excluding_embedding": 10.18
+    },
+    {
+      "case": "history",
+      "mode": "semantic",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "1.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ]
+      ],
+      "search_ms_excluding_embedding": 19.29
+    },
+    {
+      "case": "history",
+      "mode": "semantic",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "1.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ]
+      ],
+      "search_ms_excluding_embedding": 12.68
+    },
+    {
+      "case": "history",
+      "mode": "hybrid",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "1.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ]
+      ],
+      "search_ms_excluding_embedding": 14.76
+    },
+    {
+      "case": "history",
+      "mode": "hybrid",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "1.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ]
+      ],
+      "search_ms_excluding_embedding": 17.28
+    },
+    {
+      "case": "revision",
+      "mode": "lexical",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ]
+      ],
+      "search_ms_excluding_embedding": 8.87
+    },
+    {
+      "case": "revision",
+      "mode": "lexical",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ]
+      ],
+      "search_ms_excluding_embedding": 10.24
+    },
+    {
+      "case": "revision",
+      "mode": "semantic",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ]
+      ],
+      "search_ms_excluding_embedding": 13.32
+    },
+    {
+      "case": "revision",
+      "mode": "semantic",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ]
+      ],
+      "search_ms_excluding_embedding": 18.93
+    },
+    {
+      "case": "revision",
+      "mode": "hybrid",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ]
+      ],
+      "search_ms_excluding_embedding": 14.92
+    },
+    {
+      "case": "revision",
+      "mode": "hybrid",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ]
+      ],
+      "search_ms_excluding_embedding": 14.58
+    },
+    {
+      "case": "category",
+      "mode": "lexical",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "1.0",
+          "Art. 4 — Correção de oficineiro"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ]
+      ],
+      "search_ms_excluding_embedding": 10.05
+    },
+    {
+      "case": "category",
+      "mode": "lexical",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "1.0",
+          "Art. 4 — Correção de oficineiro"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ]
+      ],
+      "search_ms_excluding_embedding": 8.58
+    },
+    {
+      "case": "category",
+      "mode": "semantic",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "1.0",
+          "Art. 4 — Correção de oficineiro"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Nota — Material de teste não normativo"
+        ]
+      ],
+      "search_ms_excluding_embedding": 14.39
+    },
+    {
+      "case": "category",
+      "mode": "semantic",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "1.0",
+          "Art. 4 — Correção de oficineiro"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Nota — Material de teste não normativo"
+        ]
+      ],
+      "search_ms_excluding_embedding": 12.5
+    },
+    {
+      "case": "category",
+      "mode": "hybrid",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "1.0",
+          "Art. 4 — Correção de oficineiro"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ]
+      ],
+      "search_ms_excluding_embedding": 14.96
+    },
+    {
+      "case": "category",
+      "mode": "hybrid",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "1.0",
+          "Art. 4 — Correção de oficineiro"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ]
+      ],
+      "search_ms_excluding_embedding": 14.33
+    },
+    {
+      "case": "tool",
+      "mode": "lexical",
+      "chunking": "section",
+      "rank": 3,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "credenciamento",
+          "1.0",
+          "Página 1"
+        ],
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ]
+      ],
+      "search_ms_excluding_embedding": 9.31
+    },
+    {
+      "case": "tool",
+      "mode": "lexical",
+      "chunking": "window",
+      "rank": 2,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "credenciamento",
+          "1.0",
+          "Página 1"
+        ]
+      ],
+      "search_ms_excluding_embedding": 8.99
+    },
+    {
+      "case": "tool",
+      "mode": "semantic",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "credenciamento",
+          "1.0",
+          "Página 1"
+        ]
+      ],
+      "search_ms_excluding_embedding": 8.45
+    },
+    {
+      "case": "tool",
+      "mode": "semantic",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "credenciamento",
+          "1.0",
+          "Página 1"
+        ]
+      ],
+      "search_ms_excluding_embedding": 8.99
+    },
+    {
+      "case": "tool",
+      "mode": "hybrid",
+      "chunking": "section",
+      "rank": 2,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "credenciamento",
+          "1.0",
+          "Página 1"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ]
+      ],
+      "search_ms_excluding_embedding": 12.75
+    },
+    {
+      "case": "tool",
+      "mode": "hybrid",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "credenciamento",
+          "1.0",
+          "Página 1"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ]
+      ],
+      "search_ms_excluding_embedding": 14.77
+    },
+    {
+      "case": "lexical-id",
+      "mode": "lexical",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 10 — Licença sonora"
+        ]
+      ],
+      "search_ms_excluding_embedding": 8.21
+    },
+    {
+      "case": "lexical-id",
+      "mode": "lexical",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 10 — Licença sonora"
+        ]
+      ],
+      "search_ms_excluding_embedding": 7.92
+    },
+    {
+      "case": "lexical-id",
+      "mode": "semantic",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 10 — Licença sonora"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Nota — Material de teste não normativo"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "credenciamento",
+          "1.0",
+          "Página 1"
+        ]
+      ],
+      "search_ms_excluding_embedding": 9.23
+    },
+    {
+      "case": "lexical-id",
+      "mode": "semantic",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 10 — Licença sonora"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Nota — Material de teste não normativo"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ]
+      ],
+      "search_ms_excluding_embedding": 11.84
+    },
+    {
+      "case": "lexical-id",
+      "mode": "hybrid",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 10 — Licença sonora"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Nota — Material de teste não normativo"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "credenciamento",
+          "1.0",
+          "Página 1"
+        ]
+      ],
+      "search_ms_excluding_embedding": 14.54
+    },
+    {
+      "case": "lexical-id",
+      "mode": "hybrid",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 10 — Licença sonora"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Nota — Material de teste não normativo"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ]
+      ],
+      "search_ms_excluding_embedding": 17.01
+    },
+    {
+      "case": "semantic-1",
+      "mode": "lexical",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ]
+      ],
+      "search_ms_excluding_embedding": 10.46
+    },
+    {
+      "case": "semantic-1",
+      "mode": "lexical",
+      "chunking": "window",
+      "rank": 2,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ]
+      ],
+      "search_ms_excluding_embedding": 9.73
+    },
+    {
+      "case": "semantic-1",
+      "mode": "semantic",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Nota — Material de teste não normativo"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ]
+      ],
+      "search_ms_excluding_embedding": 9.76
+    },
+    {
+      "case": "semantic-1",
+      "mode": "semantic",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Nota — Material de teste não normativo"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ]
+      ],
+      "search_ms_excluding_embedding": 12.18
+    },
+    {
+      "case": "semantic-1",
+      "mode": "hybrid",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Nota — Material de teste não normativo"
+        ]
+      ],
+      "search_ms_excluding_embedding": 9.84
+    },
+    {
+      "case": "semantic-1",
+      "mode": "hybrid",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 1 — Envio da inscrição"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Nota — Material de teste não normativo"
+        ]
+      ],
+      "search_ms_excluding_embedding": 12.48
+    },
+    {
+      "case": "semantic-2",
+      "mode": "lexical",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 5 — Internet"
+        ]
+      ],
+      "search_ms_excluding_embedding": 9.66
+    },
+    {
+      "case": "semantic-2",
+      "mode": "lexical",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 5 — Internet"
+        ]
+      ],
+      "search_ms_excluding_embedding": 6.87
+    },
+    {
+      "case": "semantic-2",
+      "mode": "semantic",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 5 — Internet"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 15 — Atendimento presencial"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Nota — Material de teste não normativo"
+        ]
+      ],
+      "search_ms_excluding_embedding": 9.84
+    },
+    {
+      "case": "semantic-2",
+      "mode": "semantic",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 5 — Internet"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ]
+      ],
+      "search_ms_excluding_embedding": 10.23
+    },
+    {
+      "case": "semantic-2",
+      "mode": "hybrid",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 5 — Internet"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 15 — Atendimento presencial"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Nota — Material de teste não normativo"
+        ]
+      ],
+      "search_ms_excluding_embedding": 13.81
+    },
+    {
+      "case": "semantic-2",
+      "mode": "hybrid",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 5 — Internet"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ]
+      ],
+      "search_ms_excluding_embedding": 13.07
+    },
+    {
+      "case": "pdf",
+      "mode": "lexical",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "credenciamento",
+          "1.0",
+          "Página 1"
+        ]
+      ],
+      "search_ms_excluding_embedding": 6.6
+    },
+    {
+      "case": "pdf",
+      "mode": "lexical",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "credenciamento",
+          "1.0",
+          "Página 1"
+        ]
+      ],
+      "search_ms_excluding_embedding": 7.74
+    },
+    {
+      "case": "pdf",
+      "mode": "semantic",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "credenciamento",
+          "1.0",
+          "Página 1"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 15 — Atendimento presencial"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ]
+      ],
+      "search_ms_excluding_embedding": 11.61
+    },
+    {
+      "case": "pdf",
+      "mode": "semantic",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "credenciamento",
+          "1.0",
+          "Página 1"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 15 — Atendimento presencial"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ]
+      ],
+      "search_ms_excluding_embedding": 11.18
+    },
+    {
+      "case": "pdf",
+      "mode": "hybrid",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "credenciamento",
+          "1.0",
+          "Página 1"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 15 — Atendimento presencial"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ]
+      ],
+      "search_ms_excluding_embedding": 11.46
+    },
+    {
+      "case": "pdf",
+      "mode": "hybrid",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "credenciamento",
+          "1.0",
+          "Página 1"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 15 — Atendimento presencial"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 8 — Cancelamento voluntário"
+        ]
+      ],
+      "search_ms_excluding_embedding": 11.71
+    },
+    {
+      "case": "power",
+      "mode": "lexical",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ]
+      ],
+      "search_ms_excluding_embedding": 9.06
+    },
+    {
+      "case": "power",
+      "mode": "lexical",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ]
+      ],
+      "search_ms_excluding_embedding": 7.79
+    },
+    {
+      "case": "power",
+      "mode": "semantic",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 5 — Internet"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 10 — Licença sonora"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 15 — Atendimento presencial"
+        ]
+      ],
+      "search_ms_excluding_embedding": 9.38
+    },
+    {
+      "case": "power",
+      "mode": "semantic",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 5 — Internet"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 10 — Licença sonora"
+        ]
+      ],
+      "search_ms_excluding_embedding": 8.2
+    },
+    {
+      "case": "power",
+      "mode": "hybrid",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 5 — Internet"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 10 — Licença sonora"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 15 — Atendimento presencial"
+        ]
+      ],
+      "search_ms_excluding_embedding": 10.37
+    },
+    {
+      "case": "power",
+      "mode": "hybrid",
+      "chunking": "window",
+      "rank": 1,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 5 — Internet"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 10 — Licença sonora"
+        ]
+      ],
+      "search_ms_excluding_embedding": 12.79
+    },
+    {
+      "case": "loading",
+      "mode": "lexical",
+      "chunking": "section",
+      "rank": 3,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ]
+      ],
+      "search_ms_excluding_embedding": 8.07
+    },
+    {
+      "case": "loading",
+      "mode": "lexical",
+      "chunking": "window",
+      "rank": 4,
+      "sources": [
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ]
+      ],
+      "search_ms_excluding_embedding": 7.41
+    },
+    {
+      "case": "loading",
+      "mode": "semantic",
+      "chunking": "section",
+      "rank": 1,
+      "sources": [
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ],
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ],
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ]
+      ],
+      "search_ms_excluding_embedding": 11.79
+    },
+    {
+      "case": "loading",
+      "mode": "semantic",
+      "chunking": "window",
+      "rank": 2,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ],
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ]
+      ],
+      "search_ms_excluding_embedding": 9.56
+    },
+    {
+      "case": "loading",
+      "mode": "hybrid",
+      "chunking": "section",
+      "rank": 2,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ],
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ]
+      ],
+      "search_ms_excluding_embedding": 10.76
+    },
+    {
+      "case": "loading",
+      "mode": "hybrid",
+      "chunking": "window",
+      "rank": 3,
+      "sources": [
+        [
+          "apoio",
+          "1.0",
+          "Art. 3 — Energia"
+        ],
+        [
+          "correcao",
+          "2.0",
+          "Art. 4 — Correção de expositor"
+        ],
+        [
+          "transporte",
+          "1.0",
+          "Art. 6 — Descarga de materiais"
+        ],
+        [
+          "manual-operacional",
+          "1.0",
+          "Art. 12 — Alimentação"
+        ]
+      ],
+      "search_ms_excluding_embedding": 13.82
+    }
+  ],
+  "generation_case_selection": [
+    "history",
+    "revision",
+    "absent"
+  ],
+  "answers": [
+    {
+      "case": "history",
+      "expected_status": "answered",
+      "expected_source": [
+        "correcao",
+        "1.0",
+        "Art. 4 — Correção de expositor"
+      ],
+      "status_match": true,
+      "expected_source_cited": true,
+      "fact_proxy_match": true,
+      "response": {
+        "status": "answered",
+        "reason": null,
+        "answer": "Não, um expositor não podia corrigir uma inscrição incompleta em maio, pois, de acordo com o Art. 4, uma inscrição incompleta não pode ser corrigida após o envio.",
+        "citations": [
+          {
+            "chunk_id": "9bae705c6db03f1d036ad278",
+            "rule_id": "correcao",
+            "version": "1.0",
+            "source": "correcao-expositor-v1.md",
+            "locator": "Art. 4 — Correção de expositor",
+            "content": "Para a categoria expositor, uma inscrição incompleta não pode ser corrigida após seu envio. O participante deve aguardar a abertura de nova janela de inscrição. Inscrição confirmada não está sujeita a esse procedimento."
+          }
+        ],
+        "registration": null,
+        "generation_id": "c54639225de9295f7cef4b82285704b92be992d8f4d4ec1c40454383d0eac6d9",
+        "timings_ms": {
+          "retrieval": 39.46,
+          "generation": 31161.75
+        }
+      }
+    },
+    {
+      "case": "revision",
+      "expected_status": "answered",
+      "expected_source": [
+        "correcao",
+        "2.0",
+        "Art. 4 — Correção de expositor"
+      ],
+      "status_match": true,
+      "expected_source_cited": true,
+      "fact_proxy_match": true,
+      "response": {
+        "status": "answered",
+        "reason": null,
+        "answer": "Até 15 de junho de 2026, inclusive.",
+        "citations": [
+          {
+            "chunk_id": "fbd1ac8f3b65b86b92f56993",
+            "rule_id": "correcao",
+            "version": "2.0",
+            "source": "retificacao-expositor.md",
+            "locator": "Art. 4 — Correção de expositor",
+            "content": "Para a categoria expositor, inscrições incompletas podem ser corrigidas até 15 de junho de 2026, inclusive, usando o formulário de regularização. Esta retificação aplica-se somente a expositores. Inscrições confirmadas não podem ser editadas."
+          }
+        ],
+        "registration": null,
+        "generation_id": "c54639225de9295f7cef4b82285704b92be992d8f4d4ec1c40454383d0eac6d9",
+        "timings_ms": {
+          "retrieval": 2787.09,
+          "generation": 33386.58
+        }
+      }
+    },
+    {
+      "case": "absent",
+      "expected_status": "insufficient_evidence",
+      "expected_source": [],
+      "status_match": true,
+      "expected_source_cited": null,
+      "fact_proxy_match": true,
+      "response": {
+        "status": "insufficient_evidence",
+        "reason": "model_abstained",
+        "answer": "Não há evidência suficiente para responder a esta pergunta.",
+        "citations": [],
+        "registration": null,
+        "generation_id": "c54639225de9295f7cef4b82285704b92be992d8f4d4ec1c40454383d0eac6d9",
+        "timings_ms": {
+          "retrieval": 2765.08,
+          "generation": 27620.47
+        }
+      }
+    }
+  ]
+}

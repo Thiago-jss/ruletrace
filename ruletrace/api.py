@@ -5,7 +5,7 @@ from functools import lru_cache
 import httpx
 import ollama
 import psycopg
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from langchain_core.exceptions import OutputParserException
 
 from .answering import build_service
@@ -47,12 +47,13 @@ def health():
 
 
 @app.post("/ask", response_model=Answer)
-def ask(query: Query):
+def ask(query: Query, response: Response):
     try:
         with getattr(app.state, "telemetry", disabled_telemetry).trace("http", "ask") as trace:
             result = service().answer(query)
             if trace is not None:
                 trace.record_answer(result)
+                response.headers["X-RuleTrace-Trace-Id"] = str(trace.root.id)
             return result
     except (
         IndexUnavailable,

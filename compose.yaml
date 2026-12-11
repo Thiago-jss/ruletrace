@@ -11,6 +11,7 @@ x-models: &models
 x-observability: &observability
   RULETRACE_LANGSMITH_ENABLED: ${RULETRACE_LANGSMITH_ENABLED:-0}
   RULETRACE_LANGSMITH_API_KEY: ${RULETRACE_LANGSMITH_API_KEY:-}
+  RULETRACE_LANGSMITH_WORKSPACE_ID: ${RULETRACE_LANGSMITH_WORKSPACE_ID:-}
 
 services:
   db:
@@ -48,6 +49,11 @@ services:
       RULETRACE_DATABASE_URL: postgresql://ruletrace_reader:${RULETRACE_READER_PASSWORD:?run python3 scripts/bootstrap.py}@db:5432/ruletrace
     ports:
       - '127.0.0.1:${RULETRACE_PORT:-8120}:8000'
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=1).close()"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
     depends_on:
       db:
         condition: service_healthy

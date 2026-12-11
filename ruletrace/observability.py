@@ -148,7 +148,7 @@ class Telemetry:
                     try:
                         self._queue.put_nowait(trace)
                     except Full:
-                        logger.warning("trace_dropped reason=queue_full")
+                        logger.warning("trace_dropped reason=queue_full trace_id=%s", trace.root.id)
 
     def _work(self, send: Callable[[Trace], None]) -> None:
         while not self._stop.is_set():
@@ -160,8 +160,18 @@ class Telemetry:
                 continue
             try:
                 send(item)
+            except httpx.HTTPStatusError as error:
+                logger.warning(
+                    "trace_export_failed status=%s trace_id=%s",
+                    error.response.status_code,
+                    item.root.id,
+                )
+            except httpx.TimeoutException:
+                logger.warning("trace_export_failed reason=timeout trace_id=%s", item.root.id)
+            except httpx.RequestError:
+                logger.warning("trace_export_failed reason=transport trace_id=%s", item.root.id)
             except Exception:
-                logger.warning("trace_export_failed")
+                logger.warning("trace_export_failed reason=unexpected trace_id=%s", item.root.id)
 
     def close(self) -> None:
         self._closing.set()
@@ -179,8 +189,16 @@ def _order(span: Span) -> str:
 class LangSmithExport:
     """Explicit REST payload; no SDK batching, inherited metadata, retries or redirects."""
 
-    def __init__(self, key: str, *, transport: httpx.BaseTransport | None = None):
-        self._key = key
+    def __init__(
+        self,
+        key: str,
+        *,
+        workspace: UUID | None = None,
+        transport: httpx.BaseTransport | None = None,
+    ):
+        self._headers = {"x-api-key": key}
+        if workspace is not None:
+            self._headers["X-Tenant-Id"] = str(workspace)
         self._transport = transport
 
     def __call__(self, trace: Trace) -> None:
@@ -188,7 +206,7 @@ class LangSmithExport:
         root_order = _order(root)
         with httpx.Client(
             base_url="https://api.smith.langchain.com",
-            headers={"x-api-key": self._key},
+            headers=self._headers,
             timeout=httpx.Timeout(2.0),
             transport=self._transport,
             trust_env=False,
@@ -198,7 +216,7 @@ class LangSmithExport:
                 metadata = trace.metadata() if parent is None else {}
                 with client.stream(
                     "POST",
-                    "/runs",
+                    "/api/v1/runs",
                     json={
                         "id": str(span.id),
                         "trace_id": str(root.id),
@@ -229,4 +247,10 @@ def configured_telemetry() -> Telemetry:
     if not key:
         logger.warning("trace_disabled reason=missing_key")
         return Telemetry()
-    return Telemetry(LangSmithExport(key))
+    workspace_id = os.getenv("RULETRACE_LANGSMITH_WORKSPACE_ID", "").strip()
+    try:
+        workspace = UUID(workspace_id) if workspace_id else None
+    except ValueError:
+        logger.warning("trace_disabled reason=invalid_workspace_id")
+        return Telemetry()
+    return Telemetry(LangSmithExport(key=key, workspace=workspace))
